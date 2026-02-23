@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องคำนวณ ทบ.344-201</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2d5a27">
+    <link rel="apple-touch-icon" href="https://via.placeholder.com/192">
+
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f0f4f0; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h2 { color: #2d5a27; text-align: center; font-size: 1.2rem; margin-bottom: 5px; }
+        h3 { color: #666; text-align: center; font-size: 0.8rem; margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.9rem; margin-bottom: 5px; color: #555; }
+        input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+        button { width: 100%; padding: 12px; background-color: #2d5a27; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        button:active { background-color: #1b3d1a; }
+        .result { margin-top: 20px; padding: 15px; background-color: #e8f5e9; border-radius: 4px; display: none; border-left: 5px solid #2d5a27; }
+        .result p { margin: 8px 0; font-weight: bold; color: #1b5e20; font-size: 1.1rem; }
+        .val { color: #d32f2f; float: right; }
+        small { color: #777; font-size: 0.75rem; display: block; margin-top: 15px; text-align: center; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>แบบคำนวณ ทบ.344-201</h2>
+    <h3>รร.ป.ศป. (ใช้เพื่อการฝึก-ศึกษา)</h3>
+    <hr>
+    
+    <div class="input-group">
+        <label>1. พิกัดจุดปลาย (E, N)</label>
+        <input type="number" id="eEnd" placeholder="พิกัดตะวันออก (E)" step="any">
+        <input type="number" id="nEnd" placeholder="พิกัดเหนือ (N)" style="margin-top: 5px;" step="any">
+    </div>
+
+    <div class="input-group">
+        <label>2. พิกัดจุดเริ่มต้น (E, N)</label>
+        <input type="number" id="eStart" placeholder="พิกัดตะวันออก (E)" step="any">
+        <input type="number" id="nStart" placeholder="พิกัดเหนือ (N)" style="margin-top: 5px;" step="any">
+    </div>
+
+    <button onclick="calculate()">คำนวณหาค่า</button>
+
+    <div id="resultArea" class="result">
+        <p>ระยะ: <span class="val" id="distRes">0</span> เมตร</p>
+        <p>มุมภาค (องศา): <span class="val" id="degRes">0</span>°</p>
+        <p>มุมภาค (มิลเลียม): <span class="val" id="milRes">0</span> มิลส์</p>
+    </div>
+    
+    <small>
+        ทบ.344-201 <br>
+        ใช้เพื่อการฝึก - ศึกษา ณ รร.ป.ศป.
+    </small>
+</div>
+
+<script>
+function calculate() {
+    const e1 = parseFloat(document.getElementById('eEnd').value);
+    const n1 = parseFloat(document.getElementById('nEnd').value);
+    const e2 = parseFloat(document.getElementById('eStart').value);
+    const n2 = parseFloat(document.getElementById('nStart').value);
+
+    if (isNaN(e1) || isNaN(n1) || isNaN(e2) || isNaN(n2)) {
+        alert("กรุณากรอกข้อมูลพิกัดให้ครบถ้วน");
+        return;
+    }
+
+    // คำนวณตามแบบฟอร์ม ทบ.344-201
+    // ตอ. = พิกัดจุดปลาย - พิกัดจุดเริ่มต้น 
+    // ตน. = พิกัดจุดปลาย - พิกัดจุดเริ่มต้น 
+    let dE = e1 - e2; 
+    let dN = n1 - n2; 
+
+    // ระยะ จากจุดเริ่มต้นไปจุดปลาย 
+    let distance = Math.sqrt(Math.pow(dE, 2) + Math.pow(dN, 2)); 
+    
+    // มุมภาค จากจุดเริ่มต้นไปจุดปลาย (แปลงจาก Radians เป็น Degrees) 
+    let azimuthDeg = Math.atan2(dE, dN) * (180 / Math.PI); 
+    
+    // หมายเหตุ 1: พิจารณามุมภาค ถ้ามีเครื่องหมายเป็นลบ ให้ + 360 (องศา) 
+    if (azimuthDeg < 0) {
+        azimuthDeg += 360;
+    }
+
+    // หมายเหตุ 2: แปลงเป็นมิลเลียม โดยหารด้วย 0.05625 (ตัวเปลี่ยน) 
+    let mils = azimuthDeg / 0.05625;
+
+    // แสดงผลตามที่ผู้ใช้ต้องการ
+    document.getElementById('distRes').innerText = distance.toFixed(3); // ทศนิยม 3 ตำแหน่ง
+    document.getElementById('degRes').innerText = azimuthDeg.toFixed(2); // ทศนิยม 2 ตำแหน่ง
+    document.getElementById('milRes').innerText = Math.round(mils); // มิลเลียมปัดเป็นจำนวนเต็มตามนิยม
+    
+    document.getElementById('resultArea').style.display = 'block';
+}
+
+// ลงทะเบียน Service Worker สำหรับ Offline Mode
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('PWA: Ready'))
+            .catch(err => console.log('PWA: Error', err));
+    });
+}
+</script>
+
+</body>
+</html>
