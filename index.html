@@ -53,8 +53,8 @@
     </div>
     
     <small>
-        ทบ.344-201 <br>
-        ใช้เพื่อการฝึก - ศึกษา ณ รร.ป.ศป.
+        ทบ.344-201 [cite: 4]<br>
+        ใช้เพื่อการฝึก - ศึกษา ณ รร.ป.ศป. [cite: 2]
     </small>
 </div>
 
@@ -70,16 +70,14 @@ function calculate() {
         return;
     }
 
-    // คำนวณตามแบบฟอร์ม ทบ.344-201
-    // ตอ. = พิกัดจุดปลาย - พิกัดจุดเริ่มต้น 
-    // ตน. = พิกัดจุดปลาย - พิกัดจุดเริ่มต้น 
+    // คำนวณตามแบบฟอร์ม ทบ.344-201 
     let dE = e1 - e2; 
     let dN = n1 - n2; 
 
-    // ระยะ จากจุดเริ่มต้นไปจุดปลาย 
+    // ระยะ จากจุดเริ่มต้นไปจุดปลาย
     let distance = Math.sqrt(Math.pow(dE, 2) + Math.pow(dN, 2)); 
     
-    // มุมภาค จากจุดเริ่มต้นไปจุดปลาย (แปลงจาก Radians เป็น Degrees) 
+    // มุมภาค จากจุดเริ่มต้นไปจุดปลาย
     let azimuthDeg = Math.atan2(dE, dN) * (180 / Math.PI); 
     
     // หมายเหตุ 1: พิจารณามุมภาค ถ้ามีเครื่องหมายเป็นลบ ให้ + 360 (องศา) 
@@ -90,15 +88,15 @@ function calculate() {
     // หมายเหตุ 2: แปลงเป็นมิลเลียม โดยหารด้วย 0.05625 (ตัวเปลี่ยน) 
     let mils = azimuthDeg / 0.05625;
 
-    // แสดงผลตามที่ผู้ใช้ต้องการ
-    document.getElementById('distRes').innerText = distance.toFixed(3); // ทศนิยม 3 ตำแหน่ง
-    document.getElementById('degRes').innerText = azimuthDeg.toFixed(2); // ทศนิยม 2 ตำแหน่ง
-    document.getElementById('milRes').innerText = Math.round(mils); // มิลเลียมปัดเป็นจำนวนเต็มตามนิยม
+    // แสดงผลทศนิยมตามความต้องการล่าสุดของคุณ
+    document.getElementById('distRes').innerText = distance.toFixed(3); // ระยะ 3 ตำแหน่ง
+    document.getElementById('degRes').innerText = azimuthDeg.toFixed(2); // องศา 2 ตำแหน่ง
+    document.getElementById('milRes').innerText = mils.toFixed(2); // มิลเลียม 2 ตำแหน่ง (อัปเดตใหม่)
     
     document.getElementById('resultArea').style.display = 'block';
 }
 
-// ลงทะเบียน Service Worker สำหรับ Offline Mode
+// ลงทะเบียน Service Worker เพื่อให้ใช้งาน Offline ได้ในสนาม
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
