@@ -17,10 +17,12 @@
         .input-group { margin-bottom: 15px; }
         label { display: block; font-size: 0.9rem; margin-bottom: 5px; color: #555; }
         input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-        button { width: 100%; padding: 12px; background-color: #2d5a27; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; }
-        button:active { background-color: #1b3d1a; }
+        .btn-container { display: flex; gap: 10px; margin-top: 10px; }
+        button { flex: 2; padding: 12px; background-color: #2d5a27; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        button.secondary { flex: 1; background-color: #6c757d; }
+        button:active { opacity: 0.8; }
         .result { margin-top: 20px; padding: 15px; background-color: #e8f5e9; border-radius: 4px; display: none; border-left: 5px solid #2d5a27; }
-        .result p { margin: 8px 0; font-weight: bold; color: #1b5e20; font-size: 1.1rem; }
+        .result p { margin: 8px 0; font-weight: bold; color: #1b5e20; font-size: 1.1rem; border-bottom: 1px dashed #c8e6c9; padding-bottom: 5px; }
         .val { color: #d32f2f; float: right; }
         small { color: #777; font-size: 0.75rem; display: block; margin-top: 15px; text-align: center; line-height: 1.4; }
     </style>
@@ -44,7 +46,10 @@
         <input type="number" id="nStart" placeholder="พิกัดเหนือ (N)" style="margin-top: 5px;" step="any">
     </div>
 
-    <button onclick="calculate()">คำนวณหาค่า</button>
+    <div class="btn-container">
+        <button onclick="calculate()">คำนวณ</button>
+        <button class="secondary" onclick="clearFields()">ล้าง</button>
+    </div>
 
     <div id="resultArea" class="result">
         <p>ระยะ: <span class="val" id="distRes">0</span> เมตร</p>
@@ -53,8 +58,8 @@
     </div>
     
     <small>
-        ทบ.344-201 [cite: 4]<br>
-        ใช้เพื่อการฝึก - ศึกษา ณ รร.ป.ศป. [cite: 2]
+        อ้างอิง: แบบคำนวณ ทบ.344-201 <br>
+        โรงเรียนทหารปืนใหญ่ ศูนย์การทหารปืนใหญ่ 
     </small>
 </div>
 
@@ -70,17 +75,17 @@ function calculate() {
         return;
     }
 
-    // คำนวณตามแบบฟอร์ม ทบ.344-201 
+    // คำนวณหาผลต่างพิกัด (ตอ. และ ตน.) ตามแบบฟอร์ม 
     let dE = e1 - e2; 
     let dN = n1 - n2; 
 
-    // ระยะ จากจุดเริ่มต้นไปจุดปลาย
+    // คำนวณระยะทาง 
     let distance = Math.sqrt(Math.pow(dE, 2) + Math.pow(dN, 2)); 
     
-    // มุมภาค จากจุดเริ่มต้นไปจุดปลาย
+    // คำนวณมุมภาค (องศา) 
     let azimuthDeg = Math.atan2(dE, dN) * (180 / Math.PI); 
     
-    // หมายเหตุ 1: พิจารณามุมภาค ถ้ามีเครื่องหมายเป็นลบ ให้ + 360 (องศา) 
+    // หมายเหตุ 1: ถ้ามุมภาคมีเครื่องหมายเป็นลบ ให้ + 360 (องศา) 
     if (azimuthDeg < 0) {
         azimuthDeg += 360;
     }
@@ -88,20 +93,25 @@ function calculate() {
     // หมายเหตุ 2: แปลงเป็นมิลเลียม โดยหารด้วย 0.05625 (ตัวเปลี่ยน) 
     let mils = azimuthDeg / 0.05625;
 
-    // แสดงผลทศนิยมตามความต้องการล่าสุดของคุณ
-    document.getElementById('distRes').innerText = distance.toFixed(3); // ระยะ 3 ตำแหน่ง
-    document.getElementById('degRes').innerText = azimuthDeg.toFixed(2); // องศา 2 ตำแหน่ง
-    document.getElementById('milRes').innerText = mils.toFixed(2); // มิลเลียม 2 ตำแหน่ง (อัปเดตใหม่)
+    // แสดงผลทศนิยมตามที่กำหนด
+    document.getElementById('distRes').innerText = distance.toFixed(3); 
+    document.getElementById('degRes').innerText = azimuthDeg.toFixed(2); 
+    document.getElementById('milRes').innerText = mils.toFixed(2); // มิลเลียม 2 ตำแหน่ง
     
     document.getElementById('resultArea').style.display = 'block';
 }
 
-// ลงทะเบียน Service Worker เพื่อให้ใช้งาน Offline ได้ในสนาม
+function clearFields() {
+    document.getElementById('eEnd').value = '';
+    document.getElementById('nEnd').value = '';
+    document.getElementById('eStart').value = '';
+    document.getElementById('nStart').value = '';
+    document.getElementById('resultArea').style.display = 'none';
+}
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-            .then(reg => console.log('PWA: Ready'))
-            .catch(err => console.log('PWA: Error', err));
+        navigator.serviceWorker.register('./sw.js');
     });
 }
 </script>
